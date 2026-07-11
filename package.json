@@ -1,10 +1,10 @@
 {
 	"name": "proxy-worker",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"scripts": {
 		"build": "wrangler deploy --dry-run --minify --outdir ./dist",
 		"deploy": "wrangler deploy",
-		"dev": "wrangler dev",
+		"dev": "wrangler dev --ip 0.0.0.0",
 		"start": "wrangler dev",
 		"format": "prettier --write \"**/*.{ts,tsx}\"",
 		"test": "vitest",

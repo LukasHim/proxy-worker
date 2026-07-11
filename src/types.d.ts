@@ -26,3 +26,11 @@ interface HeaderReplaceConfig {
 	request?: HeaderRules;
 	response?: HeaderRules;
 }
+
+type FixedLengthRule = {
+	// default equals
+	type?: "regexp" | "equals" | "include" | "startwith" | "endwith";
+	// default full
+	part?: "full" | "hostname" | "host";
+	key: string | RegExp;
+};

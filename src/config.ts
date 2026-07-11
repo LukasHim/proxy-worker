@@ -5,8 +5,18 @@ export const MAX_CACHE = 31536000; // 1 year
 export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 	request: {
 		delete: ["origin", "cookie", "referer"],
+		add: {
+			"Accept-Encoding": (_, { request }) => {
+				if (
+					request?.cf?.clientAcceptEncoding === "identify" ||
+					request?.headers.get("Accept-Encoding") === "identify"
+				) {
+					return "identify";
+				}
+			},
+		},
 		replace: {
-			cookie: (_, { request }) => request.headers.get("x-cookie"),
+			cookie: (_, { request }) => request?.headers.get("x-cookie"),
 		},
 	},
 
@@ -18,26 +28,6 @@ export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 			"Access-Control-Allow-Methods":
 				"GET,HEAD,POST,PUT,DELETE,CONNECT,OPTIONS,TRACE,PATCH",
 			"Access-Control-Allow-Headers": "*,Authorization",
-			"content-length": (v, { response }) => {
-				if (v === null) {
-					if (
-						response?.status == 206 &&
-						response?.headers.get("content-range") !== null
-					) {
-						const range = response?.headers.get("content-range");
-						if (!range) return null;
-
-						const match = range.match(/^bytes\s+(\d+)-(\d+)\/(\d+|\*)$/i);
-
-						if (!match) return null;
-
-						const start = Number(match[1]);
-						const end = Number(match[2]);
-
-						return String(end - start + 1);
-					}
-				}
-			},
 		},
 
 		replace: {
@@ -53,3 +43,16 @@ export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 		},
 	},
 };
+
+export const FIXED_LENGTH_RULES: FixedLengthRule[] = [
+	{
+		part: "hostname",
+		type: "equals",
+		key: "127.0.0.1",
+	},
+	{
+		part: "full",
+		type: "regexp",
+		key: /^https:\/\/openani\.an-i\.workers\.dev\/.+\.mp4$/,
+	},
+];

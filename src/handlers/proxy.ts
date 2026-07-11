@@ -1,4 +1,4 @@
-import { DEFAULT_HEADERS_REPLACE } from "../config";
+import { DEFAULT_HEADERS_REPLACE, FIXED_LENGTH_RULES } from "../config";
 import { applyHeaderRules } from "../utils/headers";
 
 export async function proxyFetch(
@@ -30,12 +30,13 @@ function buildFetchInit(
 	};
 }
 
-function buildDownstreamResponse(
+async function buildDownstreamResponse(
 	request: Request,
 	url: string,
 	res: Response,
-): Response {
+): Promise<Response> {
 	const headers = new Headers(res.headers);
+
 	applyHeaderRules(
 		headers,
 		DEFAULT_HEADERS_REPLACE.response,
@@ -43,5 +44,171 @@ function buildDownstreamResponse(
 		request,
 		res,
 	);
-	return new Response(res.body, { status: res.status, headers });
+
+	/*
+	 * 206 Range response:
+	 * no content-encoding
+	 * has content-range
+	 */
+	if (
+		!headers.has("content-encoding") &&
+		res.status === 206 &&
+		headers.get("content-range") !== null &&
+		res.body
+	) {
+		const contentRange = headers.get("content-range")!;
+
+		const match = contentRange.match(/^bytes\s+(\d+)-(\d+)\/(\d+)$/);
+
+		if (match) {
+			const start = Number(match[1]);
+			const end = Number(match[2]);
+
+			const length = end - start + 1;
+
+			headers.set("content-length", String(length));
+
+			const fixed = new FixedLengthStream(length);
+
+			if (res.body) res.body.pipeTo(fixed.writable).catch(() => {});
+
+			return new Response(res.body ? fixed.readable : "", {
+				status: res.status,
+				statusText: res.statusText,
+				headers,
+			});
+		}
+	}
+
+	/*
+	 * Special URL rules:
+	 * HEAD + Range: bytes=0-
+	 * get total length
+	 */
+	if (
+		!headers.has("content-encoding") &&
+		headers.get("content-range") === null &&
+		(res.body || request.method === "HEAD") &&
+		matchFixedLengthRule(url)
+	) {
+		const totalLength = await getFixedLengthFromHead(url);
+
+		if (totalLength !== null) {
+			headers.set("content-length", String(totalLength));
+
+			const fixed = new FixedLengthStream(totalLength);
+
+			if (res.body) res.body.pipeTo(fixed.writable).catch(() => {});
+
+			return new Response(res.body ? fixed.readable : "", {
+				status: res.status,
+				statusText: res.statusText,
+				headers,
+			});
+		}
+	}
+
+	return new Response(res.body, {
+		status: res.status,
+		statusText: res.statusText,
+		headers,
+	});
+}
+
+function matchFixedLengthRule(url: string): boolean {
+	const parsed = new URL(url);
+
+	for (const rule of FIXED_LENGTH_RULES) {
+		const type = rule.type ?? "include";
+		const part = rule.part ?? "full";
+
+		let target: string;
+
+		switch (part) {
+			case "hostname":
+				target = parsed.hostname;
+				break;
+
+			case "host":
+				target = parsed.host;
+				break;
+
+			default:
+				target = url;
+		}
+
+		switch (type) {
+			case "regexp":
+				let regexp: RegExp;
+				if (typeof rule.key === "string") {
+					regexp = new RegExp(rule.key);
+				} else {
+					regexp = rule.key;
+				}
+				if (regexp.test(target)) {
+					return true;
+				}
+
+				break;
+
+			case "equals":
+			default:
+				if (typeof rule.key === "string" && target === rule.key) {
+					return true;
+				}
+				break;
+
+			case "include":
+				if (typeof rule.key === "string" && target.includes(rule.key)) {
+					return true;
+				}
+				break;
+
+			case "startwith":
+				if (typeof rule.key === "string" && target.startsWith(rule.key)) {
+					return true;
+				}
+				break;
+
+			case "endwith":
+				if (typeof rule.key === "string" && target.endsWith(rule.key)) {
+					return true;
+				}
+				break;
+		}
+	}
+
+	return false;
+}
+
+async function getFixedLengthFromHead(url: string): Promise<number | null> {
+	try {
+		const head = await fetch(url, {
+			method: "HEAD",
+			headers: {
+				Range: "bytes=0-",
+			},
+		});
+
+		// 优先 Content-Range
+		const contentRange = head.headers.get("content-range");
+
+		if (contentRange) {
+			// bytes 0-999/10000
+			const match = contentRange.match(/^bytes\s+\d+-(\d+)\/(\d+)$/);
+
+			if (match) {
+				return Number(match[2]);
+			}
+		}
+
+		// fallback Content-Length
+		const contentLength = head.headers.get("content-length");
+
+		if (contentLength) {
+			return Number(contentLength);
+		}
+	} catch {}
+
+	return null;
 }
