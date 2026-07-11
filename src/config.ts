@@ -6,7 +6,7 @@ export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 	request: {
 		delete: ["origin", "cookie", "referer"],
 		replace: {
-			cookie: (_, req) => req.headers.get("x-cookie"),
+			cookie: (_, { request }) => request.headers.get("x-cookie"),
 		},
 	},
 
@@ -21,8 +21,14 @@ export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 		},
 
 		replace: {
-			"x-set-cookie": (_, req, res) => {
-				return res?.headers.get("set-cookie");
+			"x-set-cookie": (_, { response }) => {
+				return response?.headers.get("set-cookie");
+			},
+			location: (v, { url, request, response }) => {
+				if (!v?.startsWith("/")) return v;
+
+				const origin = new URL(request.url).origin;
+				return origin + "/" + new URL(url).origin + v.slice(1);
 			},
 			// "cache-control": (_, req, res) =>
 			// 	res?.status === 200 ? "public,max-age=3600" : null,

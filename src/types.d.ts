@@ -3,12 +3,17 @@ interface HeaderRuleContext {
 	response?: Response;
 }
 
+interface HeaderReplaceFnExt {
+	url: string;
+	request: Request;
+	response?: Response;
+}
+
 type HeaderReplaceValue =
 	| string
 	| ((
 			value: string | null,
-			request: Request,
-			response?: Response,
+			ext: HeaderReplaceFnExt,
 	  ) => string | null | undefined);
 
 interface HeaderRules {

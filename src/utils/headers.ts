@@ -1,6 +1,7 @@
 export function applyHeaderRules(
 	headers: Headers,
 	rules: HeaderRules | undefined,
+	url: string,
 	request: Request,
 	response?: Response,
 ) {
@@ -14,7 +15,9 @@ export function applyHeaderRules(
 		const oldValue = headers.get(key);
 
 		const result =
-			typeof value === "function" ? value(oldValue, request, response) : value;
+			typeof value === "function"
+				? value(oldValue, { url, request, response })
+				: value;
 
 		if (result != null) {
 			headers.set(key, result);
@@ -25,7 +28,9 @@ export function applyHeaderRules(
 		const oldValue = headers.get(key);
 
 		const result =
-			typeof value === "function" ? value(oldValue, request, response) : value;
+			typeof value === "function"
+				? value(oldValue, { url, request, response })
+				: value;
 
 		if (result == null) {
 			headers.delete(key);

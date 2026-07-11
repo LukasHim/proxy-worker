@@ -6,16 +6,17 @@ export async function proxyFetch(
 	request: Request,
 	opt: { redirect?: boolean; referer?: string },
 ): Promise<Response> {
-	const upstream = await fetch(url, buildFetchInit(request, opt));
-	return buildDownstreamResponse(request, upstream);
+	const upstream = await fetch(url, buildFetchInit(request, url, opt));
+	return buildDownstreamResponse(request, url, upstream);
 }
 
 function buildFetchInit(
 	request: Request,
+	url: string,
 	opt: { redirect?: boolean; referer?: string },
 ): RequestInit {
 	const headers = new Headers(request.headers);
-	applyHeaderRules(headers, DEFAULT_HEADERS_REPLACE.request, request);
+	applyHeaderRules(headers, DEFAULT_HEADERS_REPLACE.request, url, request);
 
 	if (opt.referer) headers.set("Referer", opt.referer);
 
@@ -29,13 +30,18 @@ function buildFetchInit(
 	};
 }
 
-function buildDownstreamResponse(request: Request, res: Response): Response {
+function buildDownstreamResponse(
+	request: Request,
+	url: string,
+	res: Response,
+): Response {
 	const headers = new Headers(res.headers);
-	applyHeaderRules(headers, DEFAULT_HEADERS_REPLACE.response, request, res);
+	applyHeaderRules(
+		headers,
+		DEFAULT_HEADERS_REPLACE.response,
+		url,
+		request,
+		res,
+	);
 	return new Response(res.body, { status: res.status, headers });
-}
-
-function forwardSetCookie(headers: Headers) {
-	const sc = headers.get("Set-Cookie");
-	if (sc) headers.set("x-set-cookie", sc);
 }
