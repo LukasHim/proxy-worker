@@ -33,6 +33,7 @@ export async function handleCache(
 				cached = undefined;
 			}
 			if (cached) {
+				cached = new Response(cached.body, cached);
 				cached.headers.set("x-mw-cache", "HIT");
 				return handleETag(request, cached);
 			}
@@ -43,8 +44,10 @@ export async function handleCache(
 
 	if (request.method === "GET") {
 		const finalRes = await streamCachePut(cacheKey, res, ttl, ctx);
-		finalRes.headers.set("x-mw-cache", "MISS");
-		return handleETag(request, finalRes);
+		const response = new Response(finalRes.body, finalRes);
+		response.headers.set("x-mw-cache", "MISS");
+
+		return handleETag(request, response);
 	}
 
 	return res;
