@@ -4,7 +4,7 @@ export const MAX_CACHE = 31536000; // 1 year
 
 export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 	request: {
-		delete: ["cookie", "origin", "referer"],
+		delete: ["cookie", "host", "origin", "referer"],
 		add: {
 			"Accept-Encoding": (_, { request }) => {
 				if (
