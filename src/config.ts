@@ -30,7 +30,6 @@ export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 
 		add: {
 			"Access-Control-Allow-Origin": "*",
-			"Access-Control-Allow-Credentials": "true",
 			// https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
 			"Access-Control-Allow-Methods":
 				"GET,HEAD,POST,PUT,DELETE,CONNECT,OPTIONS,TRACE,PATCH",
