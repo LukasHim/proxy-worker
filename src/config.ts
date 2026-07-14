@@ -4,7 +4,7 @@ export const MAX_CACHE = 31536000; // 1 year
 
 export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 	request: {
-		delete: ["origin", "cookie", "referer"],
+		delete: ["cookie", "origin", "referer"],
 		add: {
 			"Accept-Encoding": (_, { request }) => {
 				if (
@@ -21,10 +21,17 @@ export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 	},
 
 	response: {
-		delete: ["set-cookie", "content-security-policy"],
+		delete: [
+			"set-cookie",
+			"Content-Security-Policy",
+			"Content-Security-Policy-Report-Only",
+			"Clear-Site-Data",
+		],
 
 		add: {
-			"access-control-allow-origin": "*",
+			"Access-Control-Allow-Origin": "*",
+			"Access-Control-Allow-Credentials": "true",
+			// https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
 			"Access-Control-Allow-Methods":
 				"GET,HEAD,POST,PUT,DELETE,CONNECT,OPTIONS,TRACE,PATCH",
 			"Access-Control-Allow-Headers": "*,Authorization",
