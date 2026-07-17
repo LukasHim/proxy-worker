@@ -61,4 +61,9 @@ export const FIXED_LENGTH_RULES: FixedLengthRule[] = [
 		type: "regexp",
 		key: /^https:\/\/openani\.an-i\.workers\.dev\/.+\.mp4$/,
 	},
+	{
+		part: "full",
+		type: "regexp",
+		key: /^https:\/\/cloud\.ani-download\.workers\.dev\/.+mp4$/,
+	},
 ];
