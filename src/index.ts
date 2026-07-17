@@ -2,7 +2,8 @@ import { matchPrefix } from "./utils/match";
 import { handleCache } from "./handlers/cache";
 import { proxyFetch } from "./handlers/proxy";
 import { handleSetReferer, handleKeepReferer } from "./handlers/referer";
-import { ASSET_URL } from "./config";
+import { ASSET_URL, DEFAULT_HEADERS_REPLACE } from "./config";
+import { applyHeaderRules } from "./utils/headers";
 
 async function handler(
 	request: Request,
@@ -17,13 +18,13 @@ async function handler(
 
 	if (request.method === "OPTIONS" || path === "generate_204") {
 		const headers = new Headers();
-		headers.set("Access-Control-Allow-Origin", "*");
+		applyHeaderRules(headers, DEFAULT_HEADERS_REPLACE.response);
 		return new Response(null, { status: 204, headers });
 	}
 
 	if (path.startsWith("generate_200")) {
 		const headers = new Headers();
-		headers.set("Access-Control-Allow-Origin", "*");
+		applyHeaderRules(headers, DEFAULT_HEADERS_REPLACE.response);
 		return new Response(null, { status: 200, headers });
 	}
 

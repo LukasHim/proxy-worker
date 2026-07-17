@@ -1,11 +1,6 @@
-interface HeaderRuleContext {
-	request: Request;
-	response?: Response;
-}
-
 interface HeaderReplaceFnExt {
-	url: string;
-	request: Request;
+	url?: string;
+	request?: Request;
 	response?: Response;
 }
 

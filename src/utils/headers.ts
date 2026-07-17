@@ -1,8 +1,8 @@
 export function applyHeaderRules(
 	headers: Headers,
 	rules: HeaderRules | undefined,
-	url: string,
-	request: Request,
+	url?: string,
+	request?: Request,
 	response?: Response,
 ) {
 	if (!rules) return;

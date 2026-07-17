@@ -41,7 +41,7 @@ export const DEFAULT_HEADERS_REPLACE: HeaderReplaceConfig = {
 				return response?.headers.get("set-cookie");
 			},
 			location: (v, { url, request }) => {
-				if (!v?.startsWith("/")) return v;
+				if (!v?.startsWith("/") || !url || !request) return v;
 
 				const origin = new URL(request.url).origin;
 				return origin + "/" + new URL(url).origin + v.slice(1);
