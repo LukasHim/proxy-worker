@@ -4,7 +4,7 @@ import { applyHeaderRules } from "../utils/headers";
 export async function proxyFetch(
 	url: string,
 	request: Request,
-	opt: { redirect?: boolean; referer?: string },
+	opt: { redirect?: boolean; headers?: Headers },
 ): Promise<Response> {
 	const upstream = await fetch(url, buildFetchInit(request, url, opt));
 	return buildDownstreamResponse(request, url, upstream);
@@ -13,12 +13,14 @@ export async function proxyFetch(
 function buildFetchInit(
 	request: Request,
 	url: string,
-	opt: { redirect?: boolean; referer?: string },
+	opt: { redirect?: boolean; headers?: Headers },
 ): RequestInit {
 	const headers = new Headers(request.headers);
 	applyHeaderRules(headers, DEFAULT_HEADERS_REPLACE.request, url, request);
 
-	if (opt.referer) headers.set("Referer", opt.referer);
+	if (opt.headers) {
+		for (const [key, value] of opt.headers) headers.set(key, value);
+	}
 
 	const body = ["GET", "HEAD"].includes(request.method) ? null : request.body;
 

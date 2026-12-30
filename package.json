@@ -1,6 +1,7 @@
 {
 	"name": "proxy-worker",
 	"version": "1.0.0",
+	"type": "module",
 	"scripts": {
 		"build": "wrangler deploy --dry-run --minify --outdir ./dist",
 		"deploy": "wrangler deploy",
@@ -11,12 +12,12 @@
 		"cf-typegen": "wrangler types"
 	},
 	"devDependencies": {
-		"@cloudflare/vitest-pool-workers": "^0.12.4",
-		"@types/node": "^26.1.1",
-		"prettier": "^3.9.5",
-		"typescript": "^5.5.2",
-		"vitest": "~3.2.0",
-		"wrangler": "^4.110.0"
-	},
-	"packageManager": "yarn@4.17.1"
+		"@cloudflare/vitest-plugin": "^1.13.2",
+		"@types/node": "^26.6.12",
+		"prettier": "^3.10.3",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6",
+		"vitest": "^5.1.2",
+		"wrangler": "^4.177.0"
+	}
 }

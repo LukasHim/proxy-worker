@@ -6,7 +6,7 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "proxy-worker",
 	"main": "src/index.ts",
-	"compatibility_date": "2026-07-11",
+	"compatibility_date": "2026-12-17",
 	"observability": {
 		"enabled": true
 	},
