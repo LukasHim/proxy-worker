@@ -4,7 +4,6 @@
 	"type": "module",
 	"scripts": {
 		"build": "wrangler deploy --dry-run --minify --outdir ./dist",
-		"vercel-build": "echo \"No build required\"",
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev --ip 0.0.0.0",
 		"start": "wrangler dev",
@@ -20,6 +19,5 @@
 		"vite": "^8.4.6",
 		"vitest": "^5.1.2",
 		"wrangler": "^4.177.0"
-	},
-	"packageManager": "yarn@4.19.0"
+	}
 }

@@ -47,6 +47,16 @@ async function buildDownstreamResponse(
 		res,
 	);
 
+	// Node.js/Undici fetch automatically decompresses the body, which leaves
+	// the original Content-Encoding/Content-Length headers behind.
+	if (
+		typeof FixedLengthStream === "undefined" &&
+		headers.has("content-encoding")
+	) {
+		headers.delete("content-encoding");
+		headers.delete("content-length");
+	}
+
 	/*
 	 * 206 Range response:
 	 * no content-encoding
