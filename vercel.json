@@ -1,9 +1,11 @@
 {
 	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"buildCommand": "echo \"No build required\"",
+	"outputDirectory": "public",
 	"rewrites": [
 		{
 			"source": "/(.*)",
-			"destination": "/api/proxy"
+			"destination": "/api/proxy.ts"
 		}
 	]
 }

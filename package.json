@@ -4,6 +4,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "wrangler deploy --dry-run --minify --outdir ./dist",
+		"vercel-build": "echo \"No build required\"",
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev --ip 0.0.0.0",
 		"start": "wrangler dev",
