@@ -52,7 +52,28 @@ async function route(request: Request): Promise<Response> {
 	const url = normalizeUrl(path);
 	if (url) return proxyFetch(url, request, {});
 
-	return fetch(ASSET_URL);
+	return fetchAsset();
+}
+
+async function fetchAsset(): Promise<Response> {
+	const res = await fetch(ASSET_URL);
+
+	if (
+		typeof FixedLengthStream === "undefined" &&
+		res.headers.has("content-encoding")
+	) {
+		const headers = new Headers(res.headers);
+		headers.delete("content-encoding");
+		headers.delete("content-length");
+
+		return new Response(res.body, {
+			status: res.status,
+			statusText: res.statusText,
+			headers,
+		});
+	}
+
+	return res;
 }
 
 function handleHeaders(
