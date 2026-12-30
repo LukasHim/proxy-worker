@@ -24,12 +24,18 @@ function buildFetchInit(
 
 	const body = ["GET", "HEAD"].includes(request.method) ? null : request.body;
 
-	return {
+	const init: RequestInit & { duplex?: "half" } = {
 		method: request.method,
 		headers,
 		body,
 		redirect: opt.redirect ? "follow" : "manual",
 	};
+
+	if (body && typeof FixedLengthStream === "undefined") {
+		init.duplex = "half";
+	}
+
+	return init;
 }
 
 async function buildDownstreamResponse(
