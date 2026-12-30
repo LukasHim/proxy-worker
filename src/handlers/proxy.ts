@@ -70,11 +70,19 @@ async function buildDownstreamResponse(
 
 			headers.set("content-length", String(length));
 
-			const fixed = new FixedLengthStream(length);
+			if (typeof FixedLengthStream !== "undefined") {
+				const fixed = new FixedLengthStream(length);
 
-			if (res.body) res.body.pipeTo(fixed.writable).catch(() => {});
+				if (res.body) res.body.pipeTo(fixed.writable).catch(() => {});
 
-			return new Response(res.body ? fixed.readable : "", {
+				return new Response(res.body ? fixed.readable : "", {
+					status: res.status,
+					statusText: res.statusText,
+					headers,
+				});
+			}
+
+			return new Response(res.body, {
 				status: res.status,
 				statusText: res.statusText,
 				headers,
@@ -98,11 +106,19 @@ async function buildDownstreamResponse(
 		if (totalLength !== null) {
 			headers.set("content-length", String(totalLength));
 
-			const fixed = new FixedLengthStream(totalLength);
+			if (typeof FixedLengthStream !== "undefined") {
+				const fixed = new FixedLengthStream(totalLength);
 
-			if (res.body) res.body.pipeTo(fixed.writable).catch(() => {});
+				if (res.body) res.body.pipeTo(fixed.writable).catch(() => {});
 
-			return new Response(res.body ? fixed.readable : "", {
+				return new Response(res.body ? fixed.readable : "", {
+					status: res.status,
+					statusText: res.statusText,
+					headers,
+				});
+			}
+
+			return new Response(res.body, {
 				status: res.status,
 				statusText: res.statusText,
 				headers,

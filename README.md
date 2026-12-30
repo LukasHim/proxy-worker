@@ -36,6 +36,28 @@ yarn deploy   # 部署到 Cloudflare Workers
 yarn test
 ```
 
+## 部署
+
+### Cloudflare Workers
+
+```bash
+yarn deploy
+```
+
+入口为 `src/index.ts`，由 `wrangler.jsonc` 配置。
+
+### Vercel
+
+项目同时提供 Vercel Functions 入口 `api/proxy.ts`，并通过 `vercel.json` 将所有路径重写到该函数，复用同一套核心逻辑 `src/app.ts`。
+
+直接使用 Vercel CLI 或连接 Git 仓库部署即可：
+
+```bash
+vercel deploy
+```
+
+Vercel 默认使用 Node.js Runtime，无需额外配置。Cloudflare 专属的 `FixedLengthStream` 在 Vercel 中会自动回退为普通流式响应。
+
 ## 路由说明
 
 请求路径相对于 Worker 域名，例如 `https://<worker>/<route>`。
@@ -123,7 +145,10 @@ https://<worker>/headers/UmVmZXJlcjogaHR0cHM6Ly9leGFtcGxlLmNvbS8=/https://exampl
 
 ## 项目结构
 
-- `src/index.ts` – 入口与路由分发
+- `src/index.ts` – Cloudflare Workers 入口
+- `src/app.ts` – 平台无关的路由分发与核心逻辑
+- `api/proxy.ts` – Vercel Functions 入口
+- `vercel.json` – Vercel 路由重写配置
 - `src/config.ts` – 默认请求/响应头规则、固定长度规则与占位地址配置
 - `src/handlers/proxy.ts` – 上游请求转发与下游响应构建
 - `src/utils/headers.ts` – Header 规则应用工具
