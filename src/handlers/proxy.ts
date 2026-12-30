@@ -1,5 +1,5 @@
-import { DEFAULT_HEADERS_REPLACE, FIXED_LENGTH_RULES } from "../config";
-import { applyHeaderRules } from "../utils/headers";
+import { DEFAULT_HEADERS_REPLACE, FIXED_LENGTH_RULES } from "../config.js";
+import { applyHeaderRules } from "../utils/headers.js";
 
 export async function proxyFetch(
 	url: string,

@@ -1,4 +1,4 @@
-import { handleRequest } from "../src/app";
+import { handleRequest } from "../src/app.js";
 
 const handler = (request: Request) => handleRequest(request);
 

@@ -4,7 +4,7 @@ import {
 	waitOnExecutionContext,
 } from "cloudflare:test";
 import { describe, it, expect } from "vitest";
-import worker from "../src/index";
+import worker from "../src/index.js";
 
 describe("proxy worker", () => {
 	it("responds 204 to OPTIONS with CORS headers (unit)", async () => {

@@ -1,7 +1,7 @@
-import { matchPrefix } from "./utils/match";
-import { proxyFetch } from "./handlers/proxy";
-import { ASSET_URL, DEFAULT_HEADERS_REPLACE } from "./config";
-import { applyHeaderRules } from "./utils/headers";
+import { matchPrefix } from "./utils/match.js";
+import { proxyFetch } from "./handlers/proxy.js";
+import { ASSET_URL, DEFAULT_HEADERS_REPLACE } from "./config.js";
+import { applyHeaderRules } from "./utils/headers.js";
 
 export async function handleRequest(request: Request): Promise<Response> {
 	try {

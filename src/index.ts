@@ -1,4 +1,4 @@
-import { handleRequest } from "./app";
+import { handleRequest } from "./app.js";
 
 export default {
 	fetch(
